@@ -1,6 +1,0 @@
-{% extends 'core/base.html' %}
-{% block title %}Restocking | SmartStock{% endblock %}
-{% block content %}
-<div class="page-heading"><div><p>OPERATIONS</p><h1>Restock management</h1></div><button class="primary"><i data-lucide="plus"></i> Create restock request</button></div>
-<article class="panel table-panel"><div class="panel-head"><div><h2>Replenishment queue</h2><p>Products currently requiring action</p></div></div><table><thead><tr><th>Product</th><th>Current stock</th><th>Suggested quantity</th><th>Supplier</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for rack in needs_restock %}<tr><td><strong>{{ rack.product.name }}</strong><small>{{ rack.rack_id }}</small></td><td>{{ rack.quantity }} / {{ rack.capacity }}</td><td>{{ rack.capacity|add:"-rack.quantity" }} units</td><td>{{ rack.product.supplier.name|default:"Unassigned" }}</td><td><b class="status low-stock">Restock required</b></td><td><a class="table-action" href="{% url 'restock_rack' rack.id %}">Receive stock</a></td></tr>{% endfor %}</tbody></table></article>
-{% endblock %}

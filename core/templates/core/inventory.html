@@ -1,7 +1,0 @@
-{% extends 'core/base.html' %}
-{% block title %}Inventory | SmartStock{% endblock %}
-{% block content %}
-<div class="page-heading"><div><p>CATALOG</p><h1>Product inventory</h1></div><button class="primary"><i data-lucide="plus"></i> Add product</button></div>
-<form class="filter-bar" method="get"><div class="search-inline"><i data-lucide="search"></i><input name="q" placeholder="Search products or SKU"></div><select name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><button class="secondary">Filter</button></form>
-<article class="panel table-panel"><table><thead><tr><th>Product</th><th>Category</th><th>SKU</th><th>Unit price</th><th>Unit weight</th><th>Total stock</th><th>Inventory value</th></tr></thead><tbody>{% for product in filtered_products %}<tr><td><strong>{{ product.name }}</strong><small>{{ product.product_id }}</small></td><td><span class="category-chip">{{ product.category }}</span></td><td>{{ product.sku }}</td><td>₹{{ product.unit_price }}</td><td>{{ product.unit_weight }} kg</td><td>{% widthratio product.minimum_stock 1 1 as x %}{{ product.minimum_stock|add:'20' }} units</td><td><strong>₹{% widthratio product.unit_price 1 product.minimum_stock %}</strong></td></tr>{% endfor %}</tbody></table></article>
-{% endblock %}

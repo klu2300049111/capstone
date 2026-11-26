@@ -1,7 +1,0 @@
-{% extends 'core/base.html' %}
-{% block title %}Reports | SmartStock{% endblock %}
-{% block content %}
-<div class="page-heading"><div><p>DOCUMENTATION</p><h1>Reports center</h1></div><button class="secondary" onclick="window.print()"><i data-lucide="printer"></i> Print summary</button></div>
-<section class="report-grid">{% for report in report_types %}<article class="report-card"><div class="report-icon"><i data-lucide="file-spreadsheet"></i></div><div><h3>{{ report }}</h3><p>Generated from current live inventory state</p></div><a href="{% url 'export_csv' report|slugify %}"><i data-lucide="download"></i> Export CSV</a></article>{% endfor %}</section>
-<article class="panel summary-report"><div class="panel-head"><div><h2>Inventory summary</h2><p>Last generated just now</p></div></div><div class="summary-grid"><div><span>Total inventory value</span><strong>₹{{ inventory_value|floatformat:0 }}</strong></div><div><span>Available units</span><strong>{{ available_stock }}</strong></div><div><span>Active racks</span><strong>{{ rack_count }}</strong></div><div><span>Open alerts</span><strong>{{ open_alerts }}</strong></div></div></article>
-{% endblock %}
