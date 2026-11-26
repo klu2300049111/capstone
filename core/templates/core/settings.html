@@ -1,0 +1,6 @@
+{% extends 'core/base.html' %}
+{% block title %}Settings | SmartStock{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p>SYSTEM</p><h1>Store & system settings</h1></div></div>
+<article class="panel settings-panel"><form class="form-grid settings-grid" method="post">{% csrf_token %}<label>Store name<input name="store_name" value="{{ store.store_name }}"></label><label>Store location<input name="location" value="{{ store.location }}"></label><label>Currency<select name="currency"><option {% if store.currency == 'INR' %}selected{% endif %}>INR</option><option>USD</option></select></label><label>Simulation speed (seconds)<input name="simulation_speed" type="number" value="{{ store.simulation_speed }}"></label><label>Sensor polling interval (seconds)<input name="poll_interval" type="number" value="{{ store.poll_interval }}"></label><label>Low stock threshold (%)<input name="low_threshold" type="number" value="{{ store.low_threshold }}"></label><label>Critical stock threshold (%)<input name="critical_threshold" type="number" value="{{ store.critical_threshold }}"></label><div class="settings-toggle"><span><strong>Browser notifications</strong><small>Receive notifications for critical stock alerts</small></span><input type="checkbox" checked></div><button class="primary">Save settings</button></form></article>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Live Monitoring | SmartStock{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/monitoring.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p>LIVE IOT</p><h1>Rack monitoring</h1></div><div class="heading-actions"><a class="primary" href="{% url 'generate_all_readings' %}"><i data-lucide="refresh-cw"></i> Read all sensors</a></div></div>
+<form class="filter-bar" method="get"><div class="search-inline"><i data-lucide="search"></i><input name="q" placeholder="Search rack or product"></div><select name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><select name="category"><option value="">All categories</option>{% for value,label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><button class="secondary">Filter</button></form>
+<section class="rack-grid">
+{% for rack in filtered_racks %}
+<article class="rack-card {{ rack.status|slugify }}" style="--card-order:{{ forloop.counter0 }}">
+ <div class="rack-card-head"><div><span>{{ rack.rack_id }}</span><h3>{{ rack.name }}</h3></div><b class="status {{ rack.status|slugify }}">{{ rack.status }}</b></div>
+ <div class="rack-product"><div class="product-avatar"><i data-lucide="package"></i></div><div><small>Product</small><strong>{{ rack.product.name }}</strong></div></div>
+ <div class="weight-row"><div><small>Measured weight</small><strong>{{ rack.measured_weight }} kg</strong></div><div><small>Empty weight</small><strong>{{ rack.empty_weight }} kg</strong></div></div>
+ <div class="stock-meter"><div><span>Available stock</span><strong>{{ rack.quantity }} / {{ rack.capacity }} <small>{{ rack.stock_percent }}%</small></strong></div><div class="meter" role="progressbar" aria-label="{{ rack.name }} stock level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ rack.stock_percent }}"><i style="width:{{ rack.stock_percent }}%"></i></div></div>
+ <div class="rack-footer"><span><i class="status-dot {% if rack.sensor_online %}green{% else %}slate{% endif %}"></i>{{ rack.sensor_id }}</span><span>{{ rack.last_updated|timesince }} ago</span></div>
+ <div class="rack-actions"><a href="{% url 'generate_reading' rack.id %}">Read sensor</a><a href="{% url 'toggle_sensor' rack.id %}">{% if rack.sensor_online %}Disconnect{% else %}Reconnect{% endif %}</a><a href="{% url 'restock_rack' rack.id %}">Restock</a></div>
+</article>
+{% empty %}<div class="empty-wide">No racks match your filters.</div>{% endfor %}
+</section>
+{% endblock %}

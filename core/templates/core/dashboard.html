@@ -1,0 +1,136 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Dashboard | SmartStock{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'core/dashboard.css' %}">{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p>OVERVIEW</p><h1>Inventory command center</h1></div>
+  <div class="heading-actions"><button class="secondary"><i data-lucide="calendar-days"></i> Last 30 days</button><a class="primary" href="{% url 'generate_all_readings' %}" onclick="return false"><i data-lucide="refresh-cw"></i> Refresh sensors</a></div>
+</div>
+
+<section class="kpi-grid">
+  <article class="kpi"><div class="kpi-top"><span>Total Products</span><div class="kpi-icon blue"><i data-lucide="package"></i></div></div><strong data-live-kpi="products">{{ product_count }}</strong><small>Catalog items tracked</small><div class="spark blue-spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+  <article class="kpi"><div class="kpi-top"><span>Total Racks</span><div class="kpi-icon violet"><i data-lucide="warehouse"></i></div></div><strong data-live-kpi="racks">{{ rack_count }}</strong><small>Connected inventory locations</small></article>
+  <article class="kpi"><div class="kpi-top"><span>Available Stock</span><div class="kpi-icon cyan"><i data-lucide="boxes"></i></div></div><strong data-live-kpi="stock">{{ available_stock|floatformat:0 }}</strong><small>Current units across racks</small></article>
+  <article class="kpi"><div class="kpi-top"><span>Low Stock Items</span><div class="kpi-icon amber"><i data-lucide="triangle-alert"></i></div></div><strong data-live-kpi="low">{{ low_stock_count }}</strong><small><b class="down">Needs action</b></small></article>
+  <article class="kpi"><div class="kpi-top"><span>Out of Stock</span><div class="kpi-icon red"><i data-lucide="circle-off"></i></div></div><strong data-live-kpi="empty">{{ empty_count }}</strong><small>Racks requiring restock</small></article>
+  <article class="kpi"><div class="kpi-top"><span>Inventory Value</span><div class="kpi-icon green"><i data-lucide="indian-rupee"></i></div></div><strong>₹<span data-live-kpi="value">{{ inventory_value|floatformat:0 }}</span></strong><small>Estimated from current stock</small></article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel overview-panel market-panel" data-market-endpoint="{% url 'dashboard_market_data' %}" data-read-all="{% url 'generate_all_readings' %}">
+    <div class="panel-head market-head">
+      <div><h2>Inventory overview</h2><p>Live inventory movement · simulated sensor feed</p></div>
+      <div class="market-controls">
+        <span class="market-live"><i></i> SIMULATED LIVE</span>
+        <div class="market-ranges" role="group" aria-label="Chart time range">
+          <button type="button" class="active" data-market-range="1h" aria-pressed="true">1H</button>
+          <button type="button" data-market-range="3h" aria-pressed="false">3H</button>
+          <button type="button" data-market-range="24h" aria-pressed="false">24H</button>
+        </div>
+      </div>
+    </div>
+    <div class="market-summary">
+      <div class="market-primary"><span>Available stock</span><strong data-market-stock>{{ available_stock|floatformat:0 }}</strong></div>
+      <div class="market-change" data-market-change>Waiting for first update</div>
+      <div class="market-value"><span>Inventory value</span><strong>₹<span data-market-value>{{ inventory_value|floatformat:0 }}</span></strong></div>
+    </div>
+    <div class="market-chart-shell">
+      <svg class="market-chart-svg" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="Live inventory stock chart">
+        <defs>
+          <linearGradient id="market-area-gradient" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stop-color="#4f79ff" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#4f79ff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="market-line-gradient" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0%" stop-color="#5ca8ff"/>
+            <stop offset="52%" stop-color="#5577ff"/>
+            <stop offset="100%" stop-color="#36cda4"/>
+          </linearGradient>
+        </defs>
+        <g class="market-grid">
+          <line x1="64" y1="20" x2="984" y2="20"/><line x1="64" y1="72" x2="984" y2="72"/>
+          <line x1="64" y1="124" x2="984" y2="124"/><line x1="64" y1="176" x2="984" y2="176"/>
+          <line x1="64" y1="228" x2="984" y2="228"/>
+        </g>
+        <g class="market-y-labels" data-y-labels></g>
+        <g class="market-volume-bars" data-volume-bars></g>
+        <path class="market-area" data-chart-area></path>
+        <path class="market-line" data-chart-line></path>
+        <path class="market-tracer" data-chart-tracer></path>
+        <line class="market-crosshair" data-crosshair x1="984" y1="18" x2="984" y2="292"/>
+        <circle class="market-ripple" data-current-ripple cx="984" cy="124" r="5"/>
+        <circle class="market-point" data-current-point cx="984" cy="124" r="4"/>
+        <g class="market-x-labels" data-x-labels></g>
+      </svg>
+      <div class="market-tooltip" data-market-tooltip aria-hidden="true"></div>
+    </div>
+    <div class="market-footer">
+      <div class="market-legend"><span><i class="legend-stock"></i>Stock units</span><span><i class="legend-depletion"></i>Depletion</span><span><i class="legend-restock"></i>Restocking</span></div>
+      <span class="market-status" data-market-status aria-live="polite">Connecting to simulator…</span>
+    </div>
+  </article>
+
+  <article class="panel distribution-panel">
+    <div class="panel-head"><div><h2>Stock distribution</h2><p>By category</p></div></div>
+    <div class="donut-wrap"><div class="donut" data-live-donut><div><strong data-distribution-stock>{{ available_stock }}</strong><span>units</span></div></div></div>
+    <div class="category-list">
+      {% for item in category_stock %}
+      <div><span><i class="category-color-{{ forloop.counter }}"></i>{{ item.name }}</span><strong data-category-name="{{ item.name }}">{{ item.percent }}%</strong></div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel rack-health">
+    <div class="panel-head rack-health-head">
+      <div><h2>Rack health</h2><p>Live sensor status</p></div>
+      <a href="{% url 'monitoring' %}">View all <i data-lucide="arrow-up-right"></i></a>
+    </div>
+    <div class="rack-health-summary">
+      <div class="health-ring" data-health-ring style="--health-score:{{ healthy_percent }}%" role="img" aria-label="{{ healthy_percent }} percent of racks are healthy">
+        <div><strong data-health-percent>{{ healthy_percent }}%</strong><span>healthy</span></div>
+      </div>
+      <div class="health-overview">
+        <div class="health-overview-top">
+          <div><span>Operational racks</span><strong><b data-health-normal>{{ status_summary.Normal }}</b><small> / <b data-health-total>{{ rack_count }}</b> racks</small></strong></div>
+          <span class="health-live"><i></i> LIVE</span>
+        </div>
+        <div class="health-stack" role="img" aria-label="Rack status distribution">
+          {% for item in health_rows %}
+          <i class="health-segment status-{{ item.name|slugify }}" data-health-segment="{{ item.name }}" style="width:{{ item.percent }}%"></i>
+          {% endfor %}
+        </div>
+        <p>Racks reporting within their stock thresholds</p>
+      </div>
+    </div>
+    <div class="health-breakdown">
+      {% for item in health_rows %}
+      <div class="health-item status-{{ item.name|slugify }}">
+        <div class="health-item-top">
+          <span><i></i>{{ item.name }}</span>
+          <strong data-health-status="{{ item.name }}">{{ item.count }}</strong>
+        </div>
+        <div class="health-track"><i data-health-bar="{{ item.name }}" style="width:{{ item.percent }}%"></i></div>
+        <small data-health-share="{{ item.name }}">{{ item.percent }}% of racks</small>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel activity-panel">
+    <div class="panel-head"><div><h2>Recent activity</h2><p>Latest system events</p></div></div>
+    <div class="activity-list">
+      {% for movement in recent_movements %}<div class="activity"><div class="activity-icon {% if movement.quantity_change > 0 %}green{% else %}blue{% endif %}"><i data-lucide="{% if movement.quantity_change > 0 %}package-plus{% else %}package-minus{% endif %}"></i></div><div><strong>{{ movement.rack.product.name }}</strong><p>{{ movement.rack.name }} changed by {{ movement.quantity_change }} units</p></div><time>{{ movement.timestamp|timesince }} ago</time></div>{% endfor %}
+      {% for reading in recent_readings|slice:":3" %}<div class="activity"><div class="activity-icon violet"><i data-lucide="radio"></i></div><div><strong>{{ reading.rack.rack_id }} reading received</strong><p>{{ reading.quantity }} units estimated by weight sensor</p></div><time>{{ reading.timestamp|timesince }} ago</time></div>{% endfor %}
+    </div>
+  </article>
+
+  <article class="panel alerts-panel">
+    <div class="panel-head"><div><h2>Critical alerts</h2><p>Requires attention</p></div><a href="{% url 'alerts' %}">View all</a></div>
+    {% for alert in critical_alerts %}
+    <div class="alert-row"><div class="alert-symbol {{ alert.severity|lower }}"><i data-lucide="{% if alert.severity == 'Critical' %}triangle-alert{% else %}bell{% endif %}"></i></div><div><strong>{{ alert.rack.product.name }}</strong><p>{{ alert.description }}</p></div><div class="alert-actions"><a href="{% url 'update_alert' alert.id 'acknowledge' %}" class="secondary">Acknowledge</a></div></div>
+    {% empty %}<div class="empty-inline">No open critical alerts</div>{% endfor %}
+  </article>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'core/dashboard.js' %}" defer></script>{% endblock %}

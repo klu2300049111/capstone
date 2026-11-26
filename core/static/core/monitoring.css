@@ -1,0 +1,110 @@
+.rack-card {
+  animation: monitoring-card-enter 520ms cubic-bezier(.2, .75, .25, 1) both;
+  animation-delay: calc(var(--card-order, 0) * 35ms);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.rack-card:hover {
+  transform: translateY(-3px);
+  border-color: #d7e0ef;
+  box-shadow: 0 12px 28px rgb(23 32 51 / 8%);
+}
+
+.stock-meter > div:first-child strong small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.meter i {
+  position: relative;
+  overflow: hidden;
+  transform-origin: left center;
+  animation: monitoring-stock-fill 850ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.meter i::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 55%) 50%, transparent 80%);
+  transform: translateX(-110%);
+  animation: monitoring-stock-sheen 900ms ease-out 500ms both;
+}
+
+.rack-card.normal .meter i {
+  background: linear-gradient(90deg, #18a873, #42c98e);
+}
+
+.rack-card.low-stock .meter i {
+  background: linear-gradient(90deg, #e49a25, #f3bd55);
+}
+
+.rack-card.critical .meter i,
+.rack-card.empty .meter i {
+  background: linear-gradient(90deg, #df5362, #f27b78);
+}
+
+.rack-card.sensor-offline .meter i {
+  background: linear-gradient(90deg, #718096, #a4afbd);
+}
+
+.rack-footer .status-dot.green {
+  position: relative;
+}
+
+.rack-footer .status-dot.green::after {
+  position: absolute;
+  inset: -3px;
+  border: 1px solid #20b87a;
+  border-radius: 50%;
+  content: "";
+  animation: monitoring-sensor-pulse 1.8s ease-out infinite;
+}
+
+@keyframes monitoring-card-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes monitoring-stock-fill {
+  from {
+    opacity: .5;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes monitoring-stock-sheen {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes monitoring-sensor-pulse {
+  0% {
+    opacity: .75;
+    transform: scale(.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rack-card,
+  .meter i,
+  .meter i::after,
+  .rack-footer .status-dot.green::after {
+    animation: none;
+    transition: none;
+  }
+}

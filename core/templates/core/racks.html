@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}
+{% block title %}Rack Management | SmartStock{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p>OPERATIONS</p><h1>Rack management</h1></div></div>
+<section class="content-grid-two">
+<article class="panel"><div class="panel-head"><div><h2>Rack configuration</h2><p>{{ rack_count }} racks in the store</p></div></div>
+<form class="form-grid" method="post">{% csrf_token %}<label>Rack ID<input name="rack_id" placeholder="RACK-025" required></label><label>Rack name<input name="name" placeholder="Rice Rack C3" required></label><label>Store section<input name="section" placeholder="A1 - Staples" required></label><label>Product<select name="product">{% for product in products %}<option value="{{ product.id }}">{{ product.name }}</option>{% endfor %}</select></label><label>Sensor ID<input name="sensor_id" placeholder="SNS-025" required></label><label>Capacity<input name="capacity" type="number" value="50" required></label><label>Empty weight (kg)<input name="empty_weight" type="number" step="0.001" value="10" required></label><label>Measured weight (kg)<input name="measured_weight" type="number" step="0.001" value="110" required></label><button class="primary">Add rack</button></form></article>
+<article class="panel"><div class="panel-head"><div><h2>Rack status</h2><p>Live health summary</p></div></div><div class="health-grid">{% for name,count in status_summary.items %}<div><span>{{ name }}</span><strong>{{ count }}</strong></div>{% endfor %}</div></article>
+</section>
+<article class="panel table-panel"><table><thead><tr><th>Rack</th><th>Product</th><th>Section</th><th>Measured weight</th><th>Stock</th><th>Status</th></tr></thead><tbody>{% for rack in racks %}<tr><td><strong>{{ rack.rack_id }}</strong><small>{{ rack.sensor_id }}</small></td><td>{{ rack.product.name }}</td><td>{{ rack.section }}</td><td>{{ rack.measured_weight }} kg</td><td>{{ rack.quantity }} / {{ rack.capacity }}</td><td><b class="status {{ rack.status|slugify }}">{{ rack.status }}</b></td></tr>{% endfor %}</tbody></table></article>
+{% endblock %}
